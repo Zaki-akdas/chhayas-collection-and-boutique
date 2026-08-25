@@ -1,0 +1,14 @@
+import { chromium } from 'playwright';
+const b = await chromium.launch({ args: ['--no-sandbox'] });
+const m = await b.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+const errs = [];
+m.on('pageerror', e => errs.push(e.message));
+m.on('console', c => { if (c.type()==='error') errs.push(c.text()); });
+await m.goto('http://localhost:3000/', { waitUntil: 'networkidle' });
+await m.waitForTimeout(2500);
+await m.evaluate(() => document.getElementById('lookbook')?.scrollIntoView({ block: 'start' }));
+await m.waitForTimeout(1600);
+await m.screenshot({ path: '/home/user/shots/v-09-m-lookbook.png' });
+const doc = await m.evaluate(() => ({ hOverflow: document.documentElement.scrollWidth - document.documentElement.clientWidth }));
+console.log(JSON.stringify({ errs: errs.slice(0,5), doc }));
+await b.close();
